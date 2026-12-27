@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xrgb>
+  <models>
+    <model DisplayAs="Single Line" StartSide="B" Dir="L" Antialias="1" Transparency="0" parm1="1" parm3="1" LayoutGroup="Default" parm2="1" name="Speed" StringType="Single Color White" PixelSize="15" WorldPosX="0" WorldPosY="0" WorldPosZ="0" ScaleX="1" ScaleY="1" ScaleZ="1" RotateX="0" RotateY="0" RotateZ="0" versionNumber="7" StartChannel="1" />
+    <model DisplayAs="Single Line" StartSide="B" Dir="L" Antialias="1" Transparency="0" parm1="1" parm3="1" LayoutGroup="Default" parm2="1" name="Direction" StringType="Single Color White" PixelSize="15" WorldPosX="60" WorldPosY="0" WorldPosZ="0" ScaleX="1" ScaleY="1" ScaleZ="1" RotateX="0" RotateY="0" RotateZ="0" versionNumber="7" StartChannel="2" />
+  </models>
+  <effects version="0007" />
+  <palettes />
+  <views />
+  <modelGroups />
+  <settings>
+    <setting name="previewWidth" value="800" />
+    <setting name="previewHeight" value="500" />
+  </settings>
+</xrgb>

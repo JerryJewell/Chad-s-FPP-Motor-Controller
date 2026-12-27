@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xsequence BaseChannel="0" FixedPointTiming="1" ModelBlending="true">
+  <head>
+    <version>2025.13</version>
+    <sequenceTiming>50 ms</sequenceTiming>
+    <sequenceType>Animation</sequenceType>
+    <mediaFile />
+    <sequenceDuration>22.000</sequenceDuration>
+  </head>
+  <nextid>5</nextid>
+  <Jukebox />
+  <ColorPalettes>
+    <ColorPalette>C_BUTTON_Palette1=#FFFFFF,C_CHECKBOX_Palette1=1</ColorPalette>
+  </ColorPalettes>
+  <EffectDB>
+    <Effect>E_TEXTCTRL_Eff_On_End=20,E_TEXTCTRL_Eff_On_Start=20</Effect>
+    <Effect>E_TEXTCTRL_Eff_On_End=15,E_TEXTCTRL_Eff_On_Start=15</Effect>
+    <Effect>E_TEXTCTRL_Eff_On_End=50,E_TEXTCTRL_Eff_On_Start=50</Effect>
+  </EffectDB>
+  <DataLayers>
+    <DataLayer lor_params="0" channel_offset="0" num_channels="0" num_frames="0" data="&lt;rendered: erase-mode&gt;" source="&lt;auto-generated&gt;" name="Nutcracker" />
+  </DataLayers>
+  <DisplayElements>
+    <Element collapsed="0" type="model" name="Speed" visible="1" />
+    <Element collapsed="0" type="model" name="Direction" visible="1" />
+  </DisplayElements>
+  <ElementEffects>
+    <Element type="model" name="Speed">
+      <EffectLayer>
+        <Effect name="On" ref="0" id="1" startTime="2000" endTime="5000" palette="0" />
+        <Effect name="On" ref="1" id="2" startTime="5000" endTime="7000" palette="0" />
+        <Effect name="On" ref="0" id="3" startTime="13000" endTime="16000" palette="0" />
+      </EffectLayer>
+    </Element>
+    <Element type="model" name="Direction">
+      <EffectLayer>
+        <Effect name="On" ref="2" id="1" startTime="13000" endTime="16000" palette="0" />
+      </EffectLayer>
+    </Element>
+  </ElementEffects>
+</xsequence>
