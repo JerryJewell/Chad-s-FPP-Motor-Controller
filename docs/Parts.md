@@ -16,25 +16,49 @@ Also provide a microSD card with FPP, Ethernet, a suitable USB supply for the Pi
 
 Wire with power disconnected. Follow the printed terminal labels. Never connect motor supply voltage to the Pi. See [pin table and precautions](../README.md#bench-wiring) before applying power.
 
+![Raspberry Pi 3 B+ header connections on the test bench](bench5.jpg)
+
+Use the BCM and physical pin numbers above. The photo includes other leads, so wire by pin number rather than color.
+
 ## Rotating horn example
+
+![Side view of the drive with the 84 RPM motor and two 8-hole channels](bench0.jpg)
+
+| Top plate | Pulley end |
+|---|---|
+| ![Top plate and channel mounting](bench1.jpg) | ![End of the drive and belt between the channels](bench2.jpg) |
+
+![Underside showing the motor and slip ring](bench3.jpg)
+
+The assembled drive uses **two 8-hole, 216 mm low-side U-channels**. Use the hole count when ordering. The belt runs between the channels around two equal pulleys.
 
 [Download DriveLayout.blend](https://raw.githubusercontent.com/JerryJewell/Chad-s-FPP-Motor-Controller/main/docs/DriveLayout.blend) · Blender 5.3 · metric units
 
-This simplified mechanical layout shows the motor, shaft, pulleys and support hardware. Select an object to find its part number. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. The slip ring is a 44 × 36 mm space reference. The separate idler is hidden. No belt length, fasteners or slip ring model have been verified.
+This simplified mechanical layout shows the motor, shaft, timing belt, pulleys and support hardware. Select an object to find its part number. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. The slip ring is a 44 × 36 mm space reference. The separate idler is hidden. The modeled belt has 63 teeth, a 5 mm HTD pitch, 9 mm width and 315 mm nominal pitch length. The pulley centers in the drawing are approximately 97.47 mm apart. Tooth shape is illustrative. Check tracking and tension on the physical drive.
 
 The counts below describe the layout, not a complete shopping list. The motor is listed above. The two 24-tooth pulleys give a 1:1 ratio. Follow each ServoCity link for drawings and available CAD downloads.
 
 | Part | ServoCity number | Layout count |
 |---|---|---:|
-| Low-side U-channel, 216 mm | [1121-0008-0216](https://www.servocity.com/1121-series-low-side-u-channel-8-hole-216mm-length/) | 2 |
+| Low-side U-channel, **8 holes**, 216 mm | [1121-0008-0216](https://www.servocity.com/1121-series-low-side-u-channel-8-hole-216mm-length/) | 2 |
 | Pattern plate, 96 × 96 mm | [1123-0096-0096](https://www.servocity.com/1123-series-pattern-plate-3-x-3-hole-96-x-96mm/) | 1 |
 | Quad block mount, 27-1 | [1201-0027-0001](https://www.servocity.com/1201-series-quad-block-pattern-mount-27-1/) | 2 |
 | Clamping hub, 12 mm bore | [1301-0016-0012](https://www.servocity.com/1301-series-clamping-hub-12mm-bore/) | 3 |
 | Idler roller, 6 mm bore, 15 × 41 mm | [1607-0041-0615](https://www.servocity.com/1607-series-idler-bearing-6mm-id-x-15mm-od-41mm-length/) | 1 separate |
 | Flange bearing block, 12 mm bore | [1622-0032-0012](https://www.servocity.com/12mm-bore-heavy-duty-flange-mount-bearing-pillow-block/) | 2 |
 | Clamping collar, 12 mm bore | [2910-0926-0012](https://www.servocity.com/2910-series-aluminum-clamping-collar-12mm-id-x-26mm-od-9mm-length/) | 1 |
+| HTD timing belt, 315 mm × 9 mm, 63T | [3412-0009-0315](https://www.servocity.com/3412-series-5mm-htd-pitch-timing-belt-9mm-width-315mm-pitch-length-63-tooth/) | 1 |
 | Hub-mount pulley, 24T, 14 mm bore | [3411-0014-0024](https://www.servocity.com/3411-series-5mm-htd-pitch-aluminum-hub-mount-timing-belt-pulley-14mm-bore-24-tooth/) | 1 |
 | Motor pulley, 24T, 8 mm REX bore | [3417-4008-0024](https://www.servocity.com/3417-series-5mm-htd-pitch-set-screw-pinion-timing-belt-pulley-8mm-rex-bore-24-tooth/) | 1 |
 | Aluminum tube, 12 mm OD × 100 mm | [4100-1012-0100](https://www.servocity.com/4100-series-aluminum-tube-10mm-id-x-12mm-od-100mm-length/) | 1 |
+
+### Fastener reference
+
+These M4 × 0.7 mm fasteners came in packs of 25. The pack size does not indicate how many the assembly needs.
+
+- 5 mm socket head screw · [2800-0004-0005](https://www.servocity.com/m4-x-0-7mm-zinc-plated-socket-head-screw-5mm-length-25-pack/)
+- 11 mm socket head screw · [2800-0004-0011](https://www.servocity.com/m4-socket-head-screws/)
+- 12 mm socket head screw · [2800-0004-0012](https://www.servocity.com/m4-x-0-7mm-zinc-plated-socket-head-screw-12mm-length/)
+- Nylock nut · [2812-0004-0007](https://www.servocity.com/m4-x-0-7mm-nylock-nut/)
 
 [Back to installation and sequencing](../README.md#installation)
