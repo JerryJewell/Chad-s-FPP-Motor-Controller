@@ -1,4 +1,4 @@
-# Chad’s Motor Controller · v0.6.0-beta.1
+# Chad’s Motor Controller · v0.6.0-beta.2
 
 Control one brushed DC gearmotor from Falcon Player’s Status page or a two-row xLights sequence. For rotating props such as signs, Christmas displays and horns. **Supervised bench testing only.** This beta has no speed sensor, home position, limit switches or mechanical stop detection. Percentages describe PWM duty, not measured RPM.
 
@@ -51,6 +51,8 @@ Nonzero targets are clamped to the limits. Zero always requests a stop. Ramps ca
 
 ## Sequence setup
 
+Status shows **Manual Control** or **Sequence Control**. On the motor page, **Enable Sequence Control** allows xLights or FPP to drive the motor. **Disable Sequence Control** ramps down and returns to manual operation. The timeout and Stop also disable sequence control.
+
 Use a dedicated test Pi. Reserve channels 1–3. The two-row sequence writes channels 1 and 2. Leave channel 3 unused at zero for compatibility with the three-byte receiver. Other show data on these channels could move the motor. Keep motor power disconnected until you have checked the monitor.
 
 On a blank Ethernet bench setup, run `python3 scripts/setup_bench.py` from the plugin directory and restart FPPD. This optional helper creates three config files and declines if any already exists. For an existing setup, compare [the settings](scripts/setup_bench.py) and configure through FPP without replacing other outputs.
@@ -83,7 +85,7 @@ Use step changes for Direction. Hold Speed at 20% and change Direction from blan
 
 ### Play directly from xLights
 
-Render All and Save. Confirm only the intended Pi is targeted. Enable Output to Lights and play from zero disarmed with motor power disconnected. Verify the monitor matches the table including the unused zero byte. The FSEQ contains two channels. Ensure FPP supplies zero on the reserved third channel. Stop playback. When clear, restore motor power, click **Arm sequence input**, confirm and play from the beginning within 30 seconds. Press Stop to disarm after playback. Turn off Output to Lights.
+Render All and Save. Confirm only the intended Pi is targeted. Enable Output to Lights and play from zero disarmed with motor power disconnected. Verify the monitor matches the table including the unused zero byte. The FSEQ contains two channels. Ensure FPP supplies zero on the reserved third channel. Stop playback. When clear, restore motor power, click **Enable Sequence Control**, confirm and play from the beginning within 30 seconds. Press Stop to disarm after playback. Turn off Output to Lights.
 
 ### Play from FPP
 

@@ -17,7 +17,7 @@ if (isset($_SERVER['HTTP_X_HORN_CONTROL']) && $_SERVER['REQUEST_METHOD']==='POST
 }
 ?>
 <section id="hornBench" style="background:#202532;color:white;max-width:620px;padding:22px;border:1px solid #87939d;border-radius:14px">
-<h2 style="color:white">Chad's Motor Controller <small>v0.6.0-beta.1</small></h2>
+<h2 style="color:white">Chad's Motor Controller <small>v0.6.0-beta.2</small></h2>
 <p>Soft start and stop · MD10C · GPIO18 / GPIO23</p>
 <p id="hmState" role="status">Checking controller…</p>
 <label>Speed <strong id="hmDuty">20%</strong>
@@ -30,10 +30,10 @@ if (isset($_SERVER['HTTP_X_HORN_CONTROL']) && $_SERVER['REQUEST_METHOD']==='POST
 <p style="margin-top:16px">Adjust power while running. Zero requests a soft stop. Direction and duration apply to the next test. Status shows the commanded output. There is no speed sensor feedback.</p>
 <hr><strong>xLights / FPP input</strong>
 <p id="hmMonitor">Checking input…</p>
-<p>Speed and direction values, followed by the legacy stop byte. A direction change under power automatically ramps down, waits and restarts if the cue continues. Monitor with motor power disconnected. Arming allows incoming channels to move the motor independently of this page. Stop disarms.</p>
-<button type="button" class="btn btn-warning" id="hmArm" disabled>Arm sequence input</button>
+<p>Speed and direction values, followed by the legacy stop byte. A direction change under power automatically ramps down, waits and restarts if the cue continues. Monitor with motor power disconnected. Sequence playback can move the motor even after you leave this page.</p>
+<button type="button" class="btn btn-warning" id="hmArm" disabled>Enable Sequence Control</button><p>Allows xLights and FPP sequences to control motor speed and direction. Stop disables sequence control.</p>
 <hr><details><summary>Motor settings</summary>
-<p>Save while stopped and disarmed. Delay starts at zero PWM. Allow enough time for the load to stop. No shaft sensor is fitted.</p>
+<p>Save while stopped in Manual Control. Delay starts at zero PWM. Allow enough time for the load to stop. No shaft sensor is fitted.</p>
 <div style="display:grid;gap:8px"><label>Ramp up (s) <input id="hmUp" type="number" required min="0.1" max="30" step="0.1" style="background:white;color:black;width:85px"></label>
 <label>Ramp down (s) <input id="hmDown" type="number" required min="0.1" max="30" step="0.1" style="background:white;color:black;width:85px"></label>
 <label>Restart delay (s) <input id="hmDelay" type="number" required min="0" max="60" step="0.1" style="background:white;color:black;width:85px"></label>
@@ -68,8 +68,9 @@ el('Save').onclick=async()=>{
  finally{el('Save').disabled=false}
 };
 let active=false,pending=null,timer=0;
-let seq=0,ready=false,busy=false;
-function update(){el('Arm').disabled=!ready||busy;el('Duty').textContent=el('Power').value+'%';el('Run').disabled=!ready||busy||+el('Power').value===0}
+let sequenceMode=false,seq=0,ready=false,busy=false;
+function update(){el('Arm').disabled=!(ready||sequenceMode);
+ el('Arm').textContent=sequenceMode?'Disable Sequence Control':'Enable Sequence Control';el('Duty').textContent=el('Power').value+'%';el('Run').disabled=!ready||busy||+el('Power').value===0}
 async function send(horn){
  if(horn==='stop'||horn==='slow'){active=false;pending=null;clearTimeout(timer)}
  const n=++seq; busy=true; if(horn!=='status'){ready=false;update()}
@@ -83,7 +84,8 @@ async function send(horn){
  if(n!==seq)return;
  active=/^(Starting|Running) /.test(text);
  if(!active)pending=null;
- el('State').textContent=text;ready=text==='PWM off • ready';busy=false;update()
+ sequenceMode=text.startsWith('xLights • ');
+ el('State').textContent=sequenceMode?'Sequence Control • '+text.slice(10):text;ready=text==='PWM off • ready';busy=false;update()
 }
 function flush(){
  timer=0;
@@ -91,11 +93,11 @@ function flush(){
  if(busy){timer=setTimeout(flush,60);return}
  const v=pending;pending=null;send('V '+v);
 }
-el('Arm').onclick=()=>{if(ready&&!busy&&confirm('Allow sequence data to start the motor? Keep clear and have the physical power cutoff ready.'))send('arm')};
+el('Arm').onclick=()=>{if(sequenceMode){send('slow');return}if(ready&&confirm('Allow xLights and FPP sequences to start the motor? Keep clear and have the physical power cutoff ready.'))send('arm')};
 async function monitor(){
  try{
  const r=await fetch(location.href,{method:'POST',headers:{'X-Horn-Control':'1'},body:new URLSearchParams({horn:'monitor'})});
- el('Monitor').textContent=new DOMParser().parseFromString(await r.text(),'text/html').getElementById('hornReply').textContent;
+ el('Monitor').textContent=new DOMParser().parseFromString(await r.text(),'text/html').getElementById('hornReply').textContent.replace(/^Disarmed/,'Sequence control off').replace(/^Armed/,'Waiting for playback');
  }catch(e){el('Monitor').textContent='Monitor offline'}
  setTimeout(monitor,800);
 }
