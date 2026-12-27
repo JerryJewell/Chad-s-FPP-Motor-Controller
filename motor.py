@@ -1,7 +1,32 @@
+import json
+from pathlib import Path
 import time, socket, os, re, signal
 PATH='/run/horn-motor/control'
 class Motor:
-    def __init__(self, pwm, direction):
+    def __init__(self, pwm, direction, settings=None):
+        self.settings=settings
+        values=[2,2,3,0,100,0]
+        if settings and settings.exists():
+            values=json.loads(settings.read_text())
+        self.configure(values)
+        self.init_pins(pwm,direction)
+
+    def configure(self,values,save=False):
+        up,down,delay,low,high,invert=values
+        if not (0.1<=up<=30 and 0.1<=down<=30 and 0<=delay<=60
+                and 0<=low<=high<=100 and high>=1 and invert in (0,1)):
+            raise ValueError
+        if save and self.settings:
+            tmp=self.settings.with_suffix('.tmp')
+            tmp.write_text(json.dumps(values))
+            tmp.replace(self.settings)
+        self.values=values
+        self.up,self.down,self.delay,self.low,self.high,self.invert=values
+
+    def limit(self,v):
+        return min(self.high,max(self.low,int(v)))
+
+    def init_pins(self, pwm, direction):
         self.pwm,self.direction=pwm,direction
         self.until=self.lock=0
         self.owner=None
@@ -9,7 +34,7 @@ class Motor:
         self.pwm.value=0
     def stop(self,now):
         self.pwm.value=0
-        if self.speed: self.lock=now+3
+        if self.speed: self.lock=now+self.delay
         self.owner=None
         self.speed=0
     def tick(self,now):
@@ -36,7 +61,7 @@ class Motor:
             self.tick(now)
         if re.fullmatch(r'K [a-f0-9]{12}',msg):
             if self.owner==msg[2:] and self.brake is None:
-                self.until=now+7
+                self.until=now+5+self.ramp
         elif msg in ('slow','V 0'):
             if self.speed and self.brake is None:
                 self.brake=self.last
@@ -44,27 +69,27 @@ class Motor:
         elif re.fullmatch(r'V ([1-9][0-9]?|100)',msg):
             if self.speed and self.brake is None:
                 self.base=self.last
-                self.speed=int(msg[2:])
+                self.speed=self.limit(msg[2:])
                 self.changed=now
-                self.span=max(1.,self.start+self.ramp-now)
+                self.span=max(1.,self.start+self.rise-now)
         elif msg not in ('stop','status'):
             match=re.fullmatch(r'(F|R|O) ([1-9][0-9]?|100) (1|2|3|6|10|30|C[a-f0-9]{12})',msg)
             if not match: return 'Invalid command'
             if self.speed or now<self.lock: return 'Wait for a complete stop'
             d,v,t=match.groups()
-            if d=="O": d="F" if self.direction.value else "R"
-            self.direction.value=int(d=='R')
+            self.direction.value=(1-int(self.direction.value) if d=="O" else int(d=="R") ^ int(self.invert))
             self.start=now
             self.owner=t[1:] if t.startswith("C") else None
-            self.until=now+(7 if self.owner else int(t))
-            self.ramp=2. if self.owner else min(2.,int(t)/3)
+            self.ramp=self.down if self.owner else min(self.down,int(t)/3)
+            self.rise=self.up if self.owner else min(self.up,int(t)/3)
+            self.until=now+(5+self.ramp if self.owner else int(t))
             self.brake=None
             self.base=self.last=0.
             self.changed=now
-            self.span=self.ramp
-            self.speed=int(v)
+            self.span=self.rise
+            self.speed=self.limit(v)
         if self.speed:
-            stage='Slowing' if self.brake is not None else ('Starting' if now<self.start+self.ramp else 'Running')
+            stage='Slowing' if self.brake is not None else ('Starting' if now<self.start+self.rise else 'Running')
             if self.owner:
                 return '%s • %.1f%% PWM • %s • continuous'%(stage,self.last*100,'reverse' if self.direction.value else 'forward')
             return '%s • %.1f%% PWM • %s • %.1f s left'%(stage,self.last*100,'reverse' if self.direction.value else 'forward',self.until-now)
@@ -96,6 +121,17 @@ class SequenceInput:
 
     def command(self,msg,now):
         self.tick(now)
+        if msg=='settings':
+            return json.dumps(self.m.values)
+        if msg.startswith('config '):
+            if self.armed or self.m.speed or now<self.m.lock:
+                return 'Stop and disarm before saving'
+            try:
+                args=msg.split()[1:]
+                self.m.configure([float(x) for x in args[:3]]+[int(x) for x in args[3:]],True)
+            except (ValueError,OSError):
+                return 'Invalid settings or unable to save'
+            return 'Settings saved'
         if msg=='arm':
             if not self.m.speed and now>=self.m.lock and not self.armed:
                 self.armed=True
@@ -116,6 +152,7 @@ class SequenceInput:
 
     def receive(self,packet,now):
         self.tick(now)
+        if len(packet)==2: packet+=bytes(1)
         if len(packet)!=3: return
         power,direction,cut=packet
         self.count+=1
@@ -137,29 +174,36 @@ class SequenceInput:
             if self.previous!=0: self.deadline=now+30
             self.previous=0
             return
-        if self.previous==0:
-            if self.m.speed or now<self.m.lock:
-                self.disarm(now,'Start during lockout')
-                return
+        # Only a fresh powered frame may restart after a reversal.
+        # Latch Opposite once per cue, even through the stop interval.
+        if not self.started or requested!=self.direction:
             self.direction=requested
-            self.m.command('%s %d C000000000000'%(requested,speed),now)
-            self.started=True
-            self.reason='Following'
-        elif requested!=self.direction:
-            self.disarm(now,'Direction changed')
-            return
-        elif speed!=self.previous:
-            self.m.command('V %d'%speed,now)
+            self.target=(1-int(self.m.direction.value) if requested=='O'
+                         else int(requested=='R') ^ int(self.m.invert))
+        self.started=True
         self.previous=speed
         self.deadline=now+0.65
-        self.m.until=now+2.65
+        if self.m.speed and (self.target!=self.m.direction.value or self.m.brake is not None):
+            self.m.command('slow',now)
+            self.reason='Ramping down'
+            return
+        if not self.m.speed:
+            if now<self.m.lock:
+                self.reason='Waiting for restart'
+                return
+            logical='R' if self.target ^ int(self.m.invert) else 'F'
+            self.m.command('%s %d C000000000000'%(logical,speed),now)
+        elif self.m.limit(speed)!=self.m.speed:
+            self.m.command('V %d'%speed,now)
+        self.reason='Following'
+        self.m.until=self.deadline+self.m.ramp
 
 def run():
     from gpiozero import PWMOutputDevice,DigitalOutputDevice
     from gpiozero.pins.lgpio import LGPIOFactory
     factory=LGPIOFactory(chip=0)
     with PWMOutputDevice(18,frequency=500,initial_value=0,pin_factory=factory) as pwm, DigitalOutputDevice(23,initial_value=False,pin_factory=factory) as direction, socket.socket(socket.AF_UNIX) as sock:
-        m=Motor(pwm,direction)
+        m=Motor(pwm,direction,Path("/var/lib/horn-motor/settings.json"))
         if os.path.exists(PATH): os.unlink(PATH)
         sock.bind(PATH)
         os.chmod(PATH,0o660)
@@ -186,7 +230,7 @@ def run():
                 except socket.timeout: continue
                 with c:
                     c.settimeout(.05)
-                    try: raw=c.makefile('rb').readline(32)
+                    try: raw=c.makefile('rb').readline(96)
                     except OSError: continue
                     if not raw.endswith(b'\n'): continue
                     result=seq.command(raw[:-1].decode('ascii','replace'),time.monotonic())

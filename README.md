@@ -1,6 +1,6 @@
-# Chad’s Motor Controller · v0.5.0-beta.1
+# Chad’s Motor Controller · v0.6.0-beta.1
 
-Control one brushed DC gearmotor from Falcon Player’s Status page or a two-row xLights sequence. Built for a rotating horn. **Supervised bench testing only.** This beta has no speed sensor, home position, limit switches or mechanical stop detection. Percentages describe PWM duty, not measured RPM.
+Control one brushed DC gearmotor from Falcon Player’s Status page or a two-row xLights sequence. For rotating props such as signs, Christmas displays and horns. **Supervised bench testing only.** This beta has no speed sensor, home position, limit switches or mechanical stop detection. Percentages describe PWM duty, not measured RPM.
 
 ## Bench wiring
 
@@ -35,6 +35,20 @@ The installer checks gpiozero and lgpio, installs missing packages and enables t
 
 With the shaft clear and the physical cutoff in reach, apply motor power and try a short timed test. Stop if the motor stalls. On Status, select Forward, Reverse or Opposite and press Start for continuous operation. Adjust Speed while running. Keep the page open for the manual heartbeat. Loss of contact for about five seconds starts a ramp down. Stop ramps down. Emergency Stop cuts PWM immediately. Wait for the shaft to stop and the display to say ready before starting again. Opposite chooses the other direction at the next start. There is no automatic reversal.
 
+## Motor settings
+
+Expand **Motor settings** on the plugin page. Save while disarmed and ready. When upgrading, rerun the installer with motor power disconnected to enable persistent settings in /var/lib/horn-motor/settings.json. Uninstall retains this file. Check limits and direction before reusing a controller on a new prop.
+
+| Control | Default | Range |
+|---|---|---|
+| Ramp up / ramp down | 2 s each | 0.1–30 s each |
+| Restart delay after zero PWM | 3 s | 0–60 s |
+| Minimum running PWM | 0% | 0–maximum |
+| Maximum PWM | 100% | 1–100% |
+| Invert direction | Off | Swaps Forward and Reverse |
+
+Nonzero targets are clamped to the limits. Zero always requests a stop. Ramps can pass below the minimum. Timed tests cap each ramp at one third of the selected duration. The restart delay covers all restarts. Choose a delay longer than the observed coast time with the actual load. No sensor verifies a full stop.
+
 ## Sequence setup
 
 Use a dedicated test Pi. Reserve channels 1–3. The two-row sequence writes channels 1 and 2. Leave channel 3 unused at zero for compatibility with the three-byte receiver. Other show data on these channels could move the motor. Keep motor power disconnected until you have checked the monitor.
@@ -43,7 +57,7 @@ On a blank Ethernet bench setup, run `python3 scripts/setup_bench.py` from the p
 
 - Enable universe input for live DDP, with timeout 300 ms. The bench had no individual E1.31 universes.
 - Enable universe output on eth0 with channels 1–3 and no destination universes. Under Other outputs add Generic UDP to 127.0.0.1 port 39187, start 1, count 3, payload `{data}` only. Disable duplicate suppression and monitoring for this output. Restart FPPD.
-- Use one source at a time. FPP forwards three raw bytes to the local service for either incoming xLights data or local playback.
+- Use one source at a time. The service accepts two bytes or the legacy three bytes. This configuration forwards three raw bytes to the local service for either incoming xLights data or local playback.
 
 ### Edit two rows in xLights
 
@@ -56,7 +70,7 @@ Use white **On** effects with equal Start and End intensities. Enter percentages
 | Speed | 1 | Blank or 0% ramps down. Use 20% for the first run. |
 | Direction | 2 | Blank for Forward, 50% for Reverse, 100% for Opposite |
 
-Align Direction with the entire Speed cue. Never fade the direction value. Opposite chooses the other direction once at startup. Leave both rows blank for at least six seconds between runs and allow more time if the mechanism coasts. Keep Emergency Stop on the FPP page. The receiver still treats any nonzero third byte as an immediate stop.
+Use step changes for Direction. Hold Speed at 20% and change Direction from blank to 50% to request reverse. The controller ramps down, waits, then ramps up toward the latest requested speed while the cue continues. There is no required blank gap. With defaults allow about seven seconds to reach full requested reverse speed. A short cue may end before restart. Opposite switches once when the cue starts. Keep Emergency Stop on FPP. A nonzero legacy third byte still cuts PWM and disarms.
 
 | Seconds | Speed | Direction | Expected monitor bytes |
 |---|---|---|---|
@@ -79,11 +93,11 @@ With xLights output off, upload the rendered HornRows.fseq through FPP File Mana
 curl -s localhost/api/sequence/HornRows.fseq/start/0
 ```
 
-Arming requires an initial zero-speed frame. Allow six seconds at zero between runs for the two-second ramp and three-second lockout, and longer if the mechanism coasts. A direction change under power disarms and ramps down. Starting during lockout also disarms. Idle arming expires after 30 seconds. A gap of 0.65 seconds in local motor packets while running triggers a ramp down. Repeated stale packets can defeat this timeout. A stopped stream can show **No signal** while the motor service remains ready. Press Stop to disarm before manual control.
+Arming requires an initial zero-speed frame. Zero speed cancels a pending restart. Idle arming expires after 30 seconds. A gap of 0.65 seconds in local motor packets while running triggers a ramp down. Repeated stale packets can defeat this timeout. A stopped stream can show **No signal** while the motor service remains ready. Press Stop to disarm before manual control.
 
 ## Verification and troubleshooting
 
-On FPP 10.6 with xLights 2026.23, the original HornBench RGB test via both live DDP and standalone playback of the 440-frame file produced controller readings of 20% forward, 15% forward, 20% reverse and PWM off. The revised HornRows example was checked against all 440 rendered frames offline. Hardware playback of this revision remains unverified. These are software readings. Physical rotation and stopping distance require observation. Seven unit tests cover controller logic. The example uses a placeholder address and requires rendering.
+On FPP 10.6 with xLights 2026.23, the original HornBench RGB test via both live DDP and standalone playback of the 440-frame file produced controller readings of 20% forward, 15% forward, 20% reverse and PWM off. The revised HornRows example was checked against all 440 rendered frames offline. The 0.6 beta was tested separately with 330 two-byte packets sent locally on the Pi. A direct reversal at 20% produced two seconds of ramp down, three seconds at zero and two seconds of ramp up. End-to-end HornRows playback remains unverified. These are software readings. Physical rotation and stopping distance require observation. Ten unit tests cover controller logic. The example uses a placeholder address and requires rendering.
 
 - No frames during live playback? Check the bulb, DDP address, universe input and FPP packet statistics. If both paths fail, check Generic UDP and channel numbering. A blank render can send all zeros.
 - Service offline? Run `journalctl -u horn-motor -n 40 --no-pager`. Resolve pin conflicts with motor power disconnected.

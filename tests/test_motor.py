@@ -18,13 +18,53 @@ class Bench(unittest.TestCase):
         self.s.command('arm',1)
         self.s.receive(bytes([255,0,0]),2)
         self.assertFalse(self.m.speed)
-    def test_reverse_rejected(self):
+    def test_auto_reverse(self):
         self.start()
-        self.s.receive(bytes([51,128,0]),3.1)
-        self.assertFalse(self.s.armed)
-        self.assertEqual(self.m.direction.value,0)
-        self.s.tick(5.2)
-        self.assertFalse(self.m.speed)
+        for i in range(31,111):
+            self.s.receive(bytes([51,128]),i/10)
+            if i<81: self.assertEqual(self.m.direction.value,0)
+            if 51<=i<=81: self.assertEqual(self.m.pwm.value,0)
+        self.assertEqual(self.m.direction.value,1)
+        self.assertEqual(self.m.pwm.value,.2)
+    def test_cancel_reverse(self):
+        for action in ['stop','slow','zero','timeout','cut']:
+            self.setUp()
+            self.start()
+            self.s.receive(bytes([51,128]),3.1)
+            if action=='zero': self.s.receive(bytes(2),3.2)
+            elif action=='cut': self.s.receive(bytes([0,0,1]),3.2)
+            elif action!='timeout': self.s.command(action,3.2)
+            for i in range(33,111):
+                self.s.tick(i/10)
+            self.assertFalse(self.m.speed)
+            self.assertFalse(self.m.direction.value)
+    def test_config(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as d:
+            p=Path(d)/'config.json'
+            s=SequenceInput(Motor(Pin(),Pin(),p))
+            self.assertIn('Invalid',s.command('config 0 1 2 80 40 0',0))
+            self.assertEqual(s.command('config 1 3 4 10 40 1',0),'Settings saved')
+            m=Motor(Pin(),Pin(),p)
+            s=SequenceInput(m)
+            s.command('F 90 C123456789abc',0)
+            self.assertIn('Stop',s.command('config 1 1 1 0 100 0',.1))
+            s.tick(1)
+            self.assertEqual((m.pwm.value,m.direction.value),(.4,1))
+            s.command('V 1',1)
+            s.tick(2)
+            self.assertEqual(m.pwm.value,.1)
+            s.command('slow',2)
+            s.tick(3.5)
+            self.assertEqual(m.pwm.value,.05)
+            s.tick(5)
+            self.assertEqual(m.lock,9)
+    def test_opposite_cue(self):
+        self.start()
+        for i in range(31,160):
+            self.s.receive(bytes([51,255]),i/10)
+        self.assertEqual((self.m.direction.value,self.m.pwm.value),(1,.2))
     def test_timeout(self):
         self.start()
         self.s.tick(3.7)
