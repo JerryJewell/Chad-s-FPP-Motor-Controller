@@ -1,4 +1,4 @@
-# Chad’s Motor Controller · v0.6.0-beta.2
+# Chad’s Motor Controller · v0.6.0-beta.3
 
 Control one brushed DC gearmotor from Falcon Player’s Status page or a two-row xLights sequence. For rotating props such as signs, Christmas displays and horns. **Supervised bench testing only.** This beta has no speed sensor, home position, limit switches or mechanical stop detection. Percentages describe PWM duty, not measured RPM.
 
@@ -14,11 +14,24 @@ Disconnect power before wiring. Secure the motor, leave the shaft unloaded for f
 
 Use sign-magnitude control. Connect the 12 V DC motor supply to the driver power terminals observing polarity, and the brushed gearmotor leads to the two motor output terminals. Power the Pi separately over USB. Never put 12 V on the Pi header. See the [MD10C Rev 3 manual](https://www.robot-maker.com/shop/img/cms/348%20-%20Driver%20MD10C%20Cytron/MD10C%20Rev3-0%20Users%20Manual.pdf). Forward depends on motor wiring. No encoder or Hall connection is used.
 
-## Manual installation
+## Installation
 
 Test platform was FPP 10.6 in Player mode, Developer UI level, wired Ethernet, PiCap removed and pixel strings disabled. Reserve both pins exclusively for this service. Check for audio, cape, GPIO and other output conflicts. Use an isolated trusted network. DDP carries no authentication. Keep FPP off the public internet and change default credentials.
 
-Back up FPP first. Leave motor power disconnected. From the FPP shell as the fpp user, run each step only after the previous one succeeds. The folder name must be **fpp-Horn**. If it already exists, back it up and review the existing installation before proceeding.
+### FPP 10.6 Plugin Manager
+
+1. Back up FPP, stop playback, disable sequence control and disconnect motor power. Do this before updates and removal too.
+2. Set the UI level to Developer. Open **Plugin Manager** and paste this address into the plugin search field.
+
+   https://github.com/JerryJewell/Chad-s-FPP-Motor-Controller
+
+3. Load the URL, check the source and permissions, then select **Install**. This is a user-supplied URL. The plugin is not listed in the default catalog. If a previous manual copy already occupies fpp-Horn, back it up outside the plugins folder before a fresh install.
+4. Refresh Status and verify the controller is ready with PWM off. Keep motor power disconnected while checking channels. The installer leaves existing channel mappings untouched. Configure sequence channels separately below.
+5. For a URL installation, use Plugin Manager to check for updates or uninstall. Settings persist after removal.
+
+### Shell alternative
+
+From the FPP shell as the fpp user, run each step only after the previous one succeeds. The folder name must be **fpp-Horn**. If it already exists, back it up and review the existing installation before proceeding.
 
 ```sh
 cd /home/fpp/media/plugins
@@ -29,7 +42,7 @@ sudo bash scripts/fpp_install.sh
 systemctl status horn-motor --no-pager
 ```
 
-The installer checks gpiozero and lgpio, installs missing packages and enables the horn-motor systemd service. Refresh the FPP page. Look under **Status/Control → Chad’s Motor Controller** for timed tests and sequence arming. Check for the version on Status. Fresh installation via Plugin Manager has not been tested.
+The installer checks gpiozero and lgpio, installs missing packages and enables the horn-motor systemd service. Refresh the FPP page. Look under **Status/Control → Chad’s Motor Controller** for timed tests and sequence arming. Check for the version on Status.
 
 ## Manual operation
 

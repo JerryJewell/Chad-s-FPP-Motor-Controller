@@ -17,7 +17,7 @@ if (isset($_SERVER['HTTP_X_HORN_CONTROL']) && $_SERVER['REQUEST_METHOD']==='POST
 }
 ?>
 <section id="hornBench" style="background:#202532;color:white;max-width:620px;padding:22px;border:1px solid #87939d;border-radius:14px">
-<h2 style="color:white">Chad's Motor Controller <small>v0.6.0-beta.2</small></h2>
+<h2 style="color:white">Chad's Motor Controller <small>v0.6.0-beta.3</small></h2>
 <p>Soft start and stop · MD10C · GPIO18 / GPIO23</p>
 <p id="hmState" role="status">Checking controller…</p>
 <label>Speed <strong id="hmDuty">20%</strong>
