@@ -1,0 +1,40 @@
+# Parts and wiring
+
+## Controller bench
+
+A rotating Christmas prop can use the controller without any of the horn frame parts below. Supplier links identify the parts and may lead to newer revisions. Check the model before ordering.
+
+| Part | Manufacturer number | Supplier |
+|---|---|---|
+| Raspberry Pi 3 Model B+ | SC0073 | [DigiKey 2648-SC0073-ND](https://www.digikey.com/en/products/detail/raspberry-pi/RASPBERRY-PI-3-MODEL-B/1690-1025-ND/8571724) |
+| Cytron brushed DC driver | MD10C, Rev 3.0 tested | [RobotShop RB-Cyt-132](https://www.robotshop.com/products/cytron-13a-5-30v-single-dc-motor-controller) · confirm revision |
+| goBILDA Yellow Jacket, 12 V, 84 RPM no load, 71.2:1, 8 mm REX shaft | [5203-2402-0071](https://www.servocity.com/5203-series-yellow-jacket-planetary-gear-motor-71-2-1-ratio-24mm-length-8mm-rex-shaft-84-rpm-3-3-5v-encoder/) | ServoCity · [motor specifications](https://www.gobilda.com/content/spec_sheets/5203-2402-0071_spec_sheet.pdf) |
+
+Also provide a microSD card with FPP, Ethernet, a suitable USB supply for the Pi, motor supply, wiring, overcurrent protection and a physical power cutoff sized for the load. The motor encoder is unused.
+
+![Bench wiring by terminal label](wiring.svg)
+
+Wire with power disconnected. Follow the printed terminal labels. Never connect motor supply voltage to the Pi. See [pin table and precautions](../README.md#bench-wiring) before applying power.
+
+## Rotating horn example
+
+[Download DriveLayout.blend](https://raw.githubusercontent.com/JerryJewell/Chad-s-FPP-Motor-Controller/main/docs/DriveLayout.blend) · Blender 5.3 · metric units
+
+This simplified mechanical layout shows the motor, shaft, pulleys and support hardware. Select an object to find its part number. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. The slip ring is a 44 × 36 mm space reference. The separate idler is hidden. No belt length, fasteners or slip ring model have been verified.
+
+The counts below describe the layout, not a complete shopping list. The motor is listed above. The two 24-tooth pulleys give a 1:1 ratio. Follow each ServoCity link for drawings and available CAD downloads.
+
+| Part | ServoCity number | Layout count |
+|---|---|---:|
+| Low-side U-channel, 216 mm | [1121-0008-0216](https://www.servocity.com/1121-series-low-side-u-channel-8-hole-216mm-length/) | 2 |
+| Pattern plate, 96 × 96 mm | [1123-0096-0096](https://www.servocity.com/1123-series-pattern-plate-3-x-3-hole-96-x-96mm/) | 1 |
+| Quad block mount, 27-1 | [1201-0027-0001](https://www.servocity.com/1201-series-quad-block-pattern-mount-27-1/) | 2 |
+| Clamping hub, 12 mm bore | [1301-0016-0012](https://www.servocity.com/1301-series-clamping-hub-12mm-bore/) | 3 |
+| Idler roller, 6 mm bore, 15 × 41 mm | [1607-0041-0615](https://www.servocity.com/1607-series-idler-bearing-6mm-id-x-15mm-od-41mm-length/) | 1 separate |
+| Flange bearing block, 12 mm bore | [1622-0032-0012](https://www.servocity.com/12mm-bore-heavy-duty-flange-mount-bearing-pillow-block/) | 2 |
+| Clamping collar, 12 mm bore | [2910-0926-0012](https://www.servocity.com/2910-series-aluminum-clamping-collar-12mm-id-x-26mm-od-9mm-length/) | 1 |
+| Hub-mount pulley, 24T, 14 mm bore | [3411-0014-0024](https://www.servocity.com/3411-series-5mm-htd-pitch-aluminum-hub-mount-timing-belt-pulley-14mm-bore-24-tooth/) | 1 |
+| Motor pulley, 24T, 8 mm REX bore | [3417-4008-0024](https://www.servocity.com/3417-series-5mm-htd-pitch-set-screw-pinion-timing-belt-pulley-8mm-rex-bore-24-tooth/) | 1 |
+| Aluminum tube, 12 mm OD × 100 mm | [4100-1012-0100](https://www.servocity.com/4100-series-aluminum-tube-10mm-id-x-12mm-od-100mm-length/) | 1 |
+
+[Back to installation and sequencing](../README.md#installation)

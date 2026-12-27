@@ -3,7 +3,7 @@
   "name": "Chad's Motor Controller",
   "version": "0.6.0-beta.3",
   "author": "Jerry Jewell",
-  "description": "Supervised control of one Cytron MD10C-R3 on Raspberry Pi 3 B+. Reserves GPIO18 and GPIO23. Disconnect motor power before installation or updates.",
+  "description": "Control one brushed DC motor from Falcon Player or two xLights rows. Use it for spinning Christmas props, Halloween displays, signs, turntables and rotating horns. Set speed, direction, ramp times, restart delay and PWM limits. Includes manual Status controls, timed tests, controlled sequence reversal, software Emergency Stop and input timeout. Tested on FPP 10.6 with Raspberry Pi 3 B+ and Cytron MD10C-R3. Reserves GPIO18 and GPIO23. Supervised use only. Disconnect motor power before installation or updates. See GitHub for parts, wiring and the Blender layout.",
   "homeURL": "https://github.com/JerryJewell/Chad-s-FPP-Motor-Controller",
   "srcURL": "https://github.com/JerryJewell/Chad-s-FPP-Motor-Controller.git",
   "allowUpdates": 1,

@@ -2,6 +2,8 @@
 
 Control one brushed DC gearmotor from Falcon Player’s Status page or a two-row xLights sequence. For rotating props such as signs, Christmas displays and horns. **Supervised bench testing only.** This beta has no speed sensor, home position, limit switches or mechanical stop detection. Percentages describe PWM duty, not measured RPM.
 
+**[Parts, supplier links and wiring diagram](docs/Parts.md)** · [Download the Blender drive layout](https://raw.githubusercontent.com/JerryJewell/Chad-s-FPP-Motor-Controller/main/docs/DriveLayout.blend)
+
 ## Bench wiring
 
 Disconnect power before wiring. Secure the motor, leave the shaft unloaded for first tests and keep people clear. Provide a physical motor-power disconnect within reach and appropriate overcurrent protection. Check stall current against the driver, wiring and supply ratings. The software Emergency Stop commands zero PWM. It cannot guarantee a physical stop or protect against a computer or driver failure.
