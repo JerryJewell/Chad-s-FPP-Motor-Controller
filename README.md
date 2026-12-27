@@ -1,2 +1,88 @@
-# Chad-s-FPP-Motor-Controller
-Chad's Motor Controller for Falcon Player and the Cytron MD10C-R3. Experimental bench testing on Raspberry Pi.
+# Chad’s Motor Controller · v0.5.0-beta.1
+
+Control one brushed DC gearmotor from Falcon Player’s Status page or a three-channel xLights sequence. Built for a rotating horn. **Supervised bench testing only.** This beta has no speed sensor, home position, limit switches or mechanical stop detection. Percentages describe PWM duty, not measured RPM.
+
+## Bench wiring
+
+Disconnect power before wiring. Secure the motor, leave the shaft unloaded for first tests and keep people clear. Provide a physical motor-power disconnect within reach and appropriate overcurrent protection. Check stall current against the driver, wiring and supply ratings. The software Emergency Stop commands zero PWM. It cannot guarantee a physical stop or protect against a computer or driver failure.
+
+| Raspberry Pi 3 B+ header | Cytron MD10C-R3 |
+|---|---|
+| Physical 12, BCM 18 | PWM, 500 Hz |
+| Physical 16, BCM 23 | DIR |
+| Physical 6, ground | Signal GND |
+
+Use sign-magnitude control. Connect the 12 V DC motor supply to the driver power terminals observing polarity, and the brushed gearmotor leads to the two motor output terminals. Power the Pi separately over USB. Never put 12 V on the Pi header. See the [MD10C Rev 3 manual](https://www.robot-maker.com/shop/img/cms/348%20-%20Driver%20MD10C%20Cytron/MD10C%20Rev3-0%20Users%20Manual.pdf). Forward depends on motor wiring. No encoder or Hall connection is used.
+
+## Manual installation
+
+Test platform was FPP 10.6 in Player mode, Developer UI level, wired Ethernet, PiCap removed and pixel strings disabled. Reserve both pins exclusively for this service. Check for audio, cape, GPIO and other output conflicts. Use an isolated trusted network. DDP carries no authentication. Keep FPP off the public internet and change default credentials.
+
+Back up FPP first. Leave motor power disconnected. From the FPP shell as the fpp user, run each step only after the previous one succeeds. The folder name must be **fpp-Horn**. If it already exists, back it up and review the existing installation before proceeding.
+
+```sh
+cd /home/fpp/media/plugins
+git clone https://github.com/JerryJewell/Chad-s-FPP-Motor-Controller.git fpp-Horn
+cd fpp-Horn
+python3 -m unittest discover -s tests
+sudo bash scripts/fpp_install.sh
+systemctl status horn-motor --no-pager
+```
+
+The installer checks gpiozero and lgpio, installs missing packages and enables the horn-motor systemd service. Refresh the FPP page. Look under **Status/Control → Chad’s Motor Controller** for timed tests and sequence arming. Check for the version on Status. Fresh installation via Plugin Manager has not been tested.
+
+## Manual operation
+
+With the shaft clear and the physical cutoff in reach, apply motor power and try a short timed test. Stop if the motor stalls. On Status, select Forward, Reverse or Opposite and press Start for continuous operation. Adjust Speed while running. Keep the page open for the manual heartbeat. Loss of contact for about five seconds starts a ramp down. Stop ramps down. Emergency Stop cuts PWM immediately. Wait for the shaft to stop and the display to say ready before starting again. Opposite chooses the other direction at the next start. There is no automatic reversal.
+
+## Sequence setup
+
+Use a dedicated test Pi. The example occupies absolute channels 1–3. Other show data on these channels could move the motor. Keep motor power disconnected until you have checked the monitor.
+
+On a blank Ethernet bench setup, run `python3 scripts/setup_bench.py` from the plugin directory and restart FPPD. This optional helper creates three config files and declines if any already exists. For an existing setup, compare [the settings](scripts/setup_bench.py) and configure through FPP without replacing other outputs.
+
+- Enable universe input for live DDP, with timeout 300 ms. The bench had no individual E1.31 universes.
+- Enable universe output on eth0 with channels 1–3 and no destination universes. Under Other outputs add Generic UDP to 127.0.0.1 port 39187, start 1, count 3, payload `{data}` only. Disable duplicate suppression and monitoring for this output. Restart FPPD.
+- Use one source at a time. FPP forwards three raw bytes to the local service for either incoming xLights data or local playback.
+
+| Channel | RGB byte | Meaning |
+|---|---|---|
+| 1 | Red | 0 ramps down, 1–255 selects 1–100% duty rounded to whole percent |
+| 2 | Green | 0–63 Forward, 64–191 Reverse, 192–255 Opposite |
+| 3 | Blue | Any nonzero value cuts PWM and disarms |
+
+### Play directly from xLights
+
+1. Copy [HornBench](examples/HornBench) into a separate show folder. Temporarily switch to that folder in xLights. Under Controllers replace 192.0.2.1 with your Pi address. Save. Use one active DDP controller, Keep Channel Numbers on, duplicates allowed, one RGB pixel named Horn. Avoid brightness scaling, fades between directions and color correction.
+2. Open HornBench.xsq, **Render All**, then Save. Check that only the intended Pi is targeted. Enable **Output to Lights** and play from the beginning with sequence input disarmed. On the plugin page confirm the following values.
+3. Stop playback. Once the bench is clear, restore motor power, click **Arm sequence input**, confirm and play from the beginning within 30 seconds. Turn off Output to Lights when done.
+
+| Seconds | RGB | Expected action |
+|---|---|---|
+| 0–2 | 0,0,0 | Establish zero |
+| 2–5 | 51,0,0 | Ramp to 20% forward |
+| 5–7 | 38,0,0 | Reduce to 15% |
+| 7–13 | 0,0,0 | Ramp down and wait |
+| 13–16 | 51,128,0 | Ramp to 20% reverse |
+| 16–17 | 0,0,255 | Immediate PWM off and disarm |
+| 17–22 | 0,0,0 | Remain off |
+
+### Play from FPP
+
+With xLights output off, upload the rendered HornBench.fseq through FPP File Manager. Confirm it appears under Sequences. Test once disarmed. Arm again and start the sequence from zero using FPP. The bench used this command in the Pi shell after arming.
+
+```sh
+curl -s localhost/api/sequence/HornBench.fseq/start/0
+```
+
+Arming requires an initial zero-speed frame. Allow six seconds at zero between runs for the two-second ramp and three-second lockout, and longer if the mechanism coasts. A direction change under power disarms and ramps down. Starting during lockout also disarms. Idle arming expires after 30 seconds. A gap of 0.65 seconds in local motor packets while running triggers a ramp down. Repeated stale packets can defeat this timeout. A stopped stream can show **No signal** while the motor service remains ready. Press Stop to disarm before manual control.
+
+## Verification and troubleshooting
+
+On FPP 10.6 with xLights 2026.23, both live DDP and standalone playback of the 440-frame file produced controller readings of 20% forward, 15% forward, 20% reverse and PWM off. These are software readings. Physical rotation and stopping distance require observation. Seven unit tests cover controller logic. The example uses a placeholder address and requires rendering.
+
+- No frames during live playback? Check the bulb, DDP address, universe input and FPP packet statistics. If both paths fail, check Generic UDP and channel numbering. A blank render can send all zeros.
+- Service offline? Run `journalctl -u horn-motor -n 40 --no-pager`. Resolve pin conflicts with motor power disconnected.
+- To remove, disconnect motor power, run `sudo bash scripts/fpp_uninstall.sh` from the plugin directory, move the plugin folder out of plugins and restore the backed-up channel configuration. The uninstaller leaves channel settings intact.
+
+Report issues with Pi model, FPP and xLights versions, playback path, monitor values and observed behavior. Remove private network details. The optional [voice changer](https://github.com/JerryJewell/fpp-RobotVoice) is independent.

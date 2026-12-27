@@ -1,0 +1,32 @@
+{
+  "repoName": "fpp-Horn",
+  "name": "Chad's Motor Controller",
+  "version": "0.5.0-beta.1",
+  "author": "Jerry Jewell",
+  "description": "Supervised bench control of one MD10C-R3 on a Pi 3 B+. Uses GPIO18 and GPIO23. Manual installation only.",
+  "homeURL": "https://github.com/JerryJewell/Chad-s-FPP-Motor-Controller",
+  "srcURL": "https://github.com/JerryJewell/Chad-s-FPP-Motor-Controller.git",
+  "allowUpdates": 0,
+  "versions": [
+    {
+      "minFPPVersion": "10.6",
+      "maxFPPVersion": "10.6",
+      "branch": "main",
+      "sha": ""
+    }
+  ],
+  "privacy": {
+    "summary": "Local motor control. Installs horn-motor.service, listens on loopback UDP 39187 and uses the FPP web interface. No telemetry.",
+    "sends": [],
+    "collects": [],
+    "sensors": [],
+    "remoteAccess": "none",
+    "systemChanges": [
+      {
+        "kind": "service",
+        "what": "Installs and enables horn-motor.service with access to GPIO18 and 23."
+      }
+    ],
+    "closedCode": false
+  }
+}
