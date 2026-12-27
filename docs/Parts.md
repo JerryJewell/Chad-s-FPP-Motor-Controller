@@ -54,6 +54,16 @@ The counts below describe the layout, not a complete shopping list. The motor is
 
 The linked CNBTR model is the two-wire version used on this horn. The seller lists the selected variant as 240 V, 10 A per circuit, 2 circuits, 22 mm bore and 54 mm OD. These are listing details, not independently tested ratings. The photo shows center leads, so verify the opening before assuming that a shaft can pass through it. Other models are available. Match the circuit count, electrical ratings, rotational speed and mounting dimensions to your prop. The motor controller itself does not require a slip ring.
 
+### Optional build — a rotating Pi for LED effects
+
+A two-circuit slip ring can carry low-voltage DC power to a rotating prop. Put a second Raspberry Pi running FPP and a compatible pixel output board on the rotating side. The Pi generates LED data locally, so no data wire crosses the rotating joint. Keep the motor controller and its Pi stationary. This concept has not been bench-tested here.
+
+- **Stationary side.** Feed a fused DC supply into one circuit for positive and one for return. These two wires are dedicated to power. If the horn uses them for speaker audio, use additional circuits or a separate power path.
+- **Rotating side.** For a 12 V feed, use a suitable regulated 5 V converter for the Pi. Give the pixels a separate fused branch at their rated voltage. Never feed 12 V to the Pi or run the pixel load through its header. Check the combined peak current, converter losses and voltage drop under load. Both contacts carry the full loop current.
+- **Playback.** Store the sequence on the rotating Pi for local playback. For live xLights output, configure a separate network target for the rotating Pi over Wi-Fi and test coverage through a complete revolution. Use the correct data level and signal ground for the pixel interface. Secure and balance all rotating hardware.
+
+See [Pi 3 B+ specifications](https://www.raspberrypi.com/products/raspberry-pi-3-model-b-plus/) and [Adafruit’s Raspberry Pi pixel wiring guide](https://learn.adafruit.com/neopixels-on-raspberry-pi/raspberry-pi-wiring).
+
 ### Fastener reference
 
 These M4 × 0.7 mm fasteners came in packs of 25. The pack size does not indicate how many the assembly needs.
