@@ -34,13 +34,14 @@ The assembled drive uses **two 8-hole, 216 mm low-side U-channels**. Use the hol
 
 [Download DriveLayout.blend](https://raw.githubusercontent.com/JerryJewell/Chad-s-FPP-Motor-Controller/main/docs/DriveLayout.blend) · Blender 5.3 · metric units
 
-This simplified mechanical layout shows the motor, shaft, timing belt, pulleys and support hardware. Select an object to find its part number. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. **Slip ring clearance:** The Blender placeholder is 44 mm across and 36 mm tall. The CNBTR listing specifies a 54 mm outside diameter. Allow for the extra 5 mm on each side and measure the actual body, flange, holes and shaft before fabricating a mount. The modeled belt has 63 teeth, a 5 mm HTD pitch, 9 mm width and 315 mm nominal pitch length. The pulley centers in the drawing are approximately 97.47 mm apart. Tooth shape is illustrative. Check tracking and tension on the physical drive.
+This simplified mechanical layout shows the motor, shaft, timing belt, pulleys and support hardware. Each object and mesh name begins with its supplier SKU or Amazon ASIN. Repeated parts are labeled by position. The Cionyce turntable is centered on the drive shaft. Its 304.8 mm nominal outside diameter follows the 12-inch listing. The 250 mm opening and 8 mm height are model assumptions. Measure the actual bearing and hole pattern before fabrication. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. **Slip ring clearance:** The Blender placeholder is 44 mm across and 36 mm tall. The CNBTR listing specifies a 54 mm outside diameter. Allow for the extra 5 mm on each side and measure the actual body, flange, holes and shaft before fabricating a mount. The modeled belt has 63 teeth, a 5 mm HTD pitch, 9 mm width and 315 mm nominal pitch length. The pulley centers in the drawing are approximately 97.47 mm apart. Tooth shape is illustrative. Check tracking and tension on the physical drive.
 
 The counts below describe the layout, not a complete shopping list. The motor is listed above. The two 24-tooth pulleys give a 1:1 ratio. Follow each ServoCity link for drawings and available CAD downloads.
 
 | Part | ServoCity number | Layout count |
 |---|---|---:|
 | Low-side U-channel, **8 holes**, 216 mm | [1121-0008-0216](https://www.servocity.com/1121-series-low-side-u-channel-8-hole-216mm-length/) | 2 |
+| Cionyce 12-inch aluminum turntable bearing | [Amazon B0CCNZST9K](https://www.amazon.com/dp/B0CCNZST9K?th=1) | 1 |
 | CNBTR two-wire slip ring, 2 circuits | [Amazon B0GTYYKLJZ](https://www.amazon.com/dp/B0GTYYKLJZ?th=1) | 1 |
 | Pattern plate, 3 × 3 holes, 96 × 96 mm | [1123-0096-0096](https://www.servocity.com/1123-series-pattern-plate-3-x-3-hole-96-x-96mm/) | 1 |
 | Quad block mount, 27-1 | [1201-0027-0001](https://www.servocity.com/1201-series-quad-block-pattern-mount-27-1/) | 2 |
