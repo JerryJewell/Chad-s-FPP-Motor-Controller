@@ -34,14 +34,14 @@ The assembled drive uses **two 8-hole, 216 mm low-side U-channels**. Use the hol
 
 [Download DriveLayout.blend](https://raw.githubusercontent.com/JerryJewell/Chad-s-FPP-Motor-Controller/main/docs/DriveLayout.blend) · Blender 5.3 · metric units
 
-This simplified mechanical layout shows the motor, shaft, timing belt, pulleys and support hardware. Select an object to find its part number. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. The slip ring is a 44 × 36 mm space reference in Blender. Check the actual part dimensions before machining the mount. The modeled belt has 63 teeth, a 5 mm HTD pitch, 9 mm width and 315 mm nominal pitch length. The pulley centers in the drawing are approximately 97.47 mm apart. Tooth shape is illustrative. Check tracking and tension on the physical drive.
+This simplified mechanical layout shows the motor, shaft, timing belt, pulleys and support hardware. Select an object to find its part number. The cabinet, horn, electronic boards and wiring are excluded. The colored shapes show approximate envelopes only. Use supplier STEP data for fit checks and machining. **Slip ring clearance:** The Blender placeholder is 44 mm across and 36 mm tall. The CNBTR listing specifies a 54 mm outside diameter. Allow for the extra 5 mm on each side and measure the actual body, flange, holes and shaft before fabricating a mount. The modeled belt has 63 teeth, a 5 mm HTD pitch, 9 mm width and 315 mm nominal pitch length. The pulley centers in the drawing are approximately 97.47 mm apart. Tooth shape is illustrative. Check tracking and tension on the physical drive.
 
 The counts below describe the layout, not a complete shopping list. The motor is listed above. The two 24-tooth pulleys give a 1:1 ratio. Follow each ServoCity link for drawings and available CAD downloads.
 
 | Part | ServoCity number | Layout count |
 |---|---|---:|
 | Low-side U-channel, **8 holes**, 216 mm | [1121-0008-0216](https://www.servocity.com/1121-series-low-side-u-channel-8-hole-216mm-length/) | 2 |
-| Two-wire slip ring, rotating horn | [Amazon B0GTYYKLJZ](https://www.amazon.com/dp/B0GTYYKLJZ?th=1) | 1 |
+| CNBTR two-wire slip ring, 2 circuits | [Amazon B0GTYYKLJZ](https://www.amazon.com/dp/B0GTYYKLJZ?th=1) | 1 |
 | Pattern plate, 3 × 3 holes, 96 × 96 mm | [1123-0096-0096](https://www.servocity.com/1123-series-pattern-plate-3-x-3-hole-96-x-96mm/) | 1 |
 | Quad block mount, 27-1 | [1201-0027-0001](https://www.servocity.com/1201-series-quad-block-pattern-mount-27-1/) | 2 |
 | Clamping hub, 12 mm bore | [1301-0016-0012](https://www.servocity.com/1301-series-clamping-hub-12mm-bore/) | 3 |
@@ -52,7 +52,7 @@ The counts below describe the layout, not a complete shopping list. The motor is
 | Motor pulley, 24T, 8 mm REX bore | [3417-4008-0024](https://www.servocity.com/3417-series-5mm-htd-pitch-set-screw-pinion-timing-belt-pulley-8mm-rex-bore-24-tooth/) | 1 |
 | Aluminum tube, 12 mm OD × 100 mm | [4100-1012-0100](https://www.servocity.com/4100-series-aluminum-tube-10mm-id-x-12mm-od-100mm-length/) | 1 |
 
-The linked two-wire slip ring is the one used on this horn. Other models are available. Match the circuit count, electrical ratings, rotational speed and mounting dimensions to your prop. The motor controller itself does not require a slip ring.
+The linked CNBTR model is the two-wire version used on this horn. The seller lists the selected variant as 240 V, 10 A per circuit, 2 circuits, 22 mm bore and 54 mm OD. These are listing details, not independently tested ratings. The photo shows center leads, so verify the opening before assuming that a shaft can pass through it. Other models are available. Match the circuit count, electrical ratings, rotational speed and mounting dimensions to your prop. The motor controller itself does not require a slip ring.
 
 ### Fastener reference
 
